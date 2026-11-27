@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2b6cb0">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <title>Daily Weight, Calorie &amp; Protein Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #2b6cb0;
+            --primary-hover: #2c5282;
+            --accent: #38a169;
+            --danger: #e53e3e;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .card h2 {
+            font-size: 1.18rem;
+            margin-bottom: 14px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        input, select {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #fff;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+        }
+        .summary-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .stat-box {
+            background: var(--bg-color);
+            padding: 12px 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-box .value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-box .label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        button.btn-accent {
+            background-color: var(--accent);
+        }
+        button.btn-accent:hover {
+            background-color: #2f855a;
+        }
+        button.btn-danger {
+            background-color: var(--danger);
+            padding: 4px 10px;
+            font-size: 0.8rem;
+        }
+        button.btn-danger:hover {
+            background-color: #c53030;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 9px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background-color: var(--bg-color);
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        tfoot td {
+            font-weight: 700;
+            background-color: #edf2f7;
+            border-top: 2px solid #cbd5e0;
+        }
+        .badge-deficit {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .badge-surplus {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .formula-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            background: #f8fafc;
+            padding: 10px;
+            border-left: 3px solid var(--primary);
+            border-radius: 4px;
+        }
+        .chart-container {
+            position: relative;
+            height: 340px;
+            width: 100%;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Weight, Nutrition &amp; Energy Balance Tracker</h1>
+        <p>Track daily weight, food intake (Kcal &amp; Protein), scientific exercise burn, and expected weight trajectory</p>
+    </header>
+
+    <div class="card">
+        <h2>
+            <span>1. Actual Weight &amp; Target Goal</span>
+            <button onclick="resetAllData()" class="btn-danger" title="Reset all saved browser data">Reset All Data</button>
+        </h2>
+        <div class="profile-grid">
+            <div class="form-group">
+                <label for="actualWeight">Actual Starting Weight (kg)</label>
+                <input type="number" id="actualWeight" step="0.1" value="85.0" onchange="saveProfileAndRecalc()">
+            </div>
+            <div class="form-group">
+                <label for="targetWeight">Weight to Achieve (kg)</label>
+                <input type="number" id="targetWeight" step="0.1" value="75.0" onchange="saveProfileAndRecalc()">
+            </div>
+            <div class="form-group">
+                <label for="heightCm">Height (cm) <small>(for BMR)</small></label>
+                <input type="number" id="heightCm" value="175" onchange="saveProfileAndRecalc()">
+            </div>
+            <div class="form-group">
+                <label for="ageYears">Age (years)</label>
+                <input type="number" id="ageYears" value="30" onchange="saveProfileAndRecalc()">
+            </div>
+            <div class="form-group">
+                <label for="sex">Biological Sex</label>
+                <select id="sex" onchange="saveProfileAndRecalc()">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="neatFactor">Daily Base Activity (excl. logged walk/run)</label>
+                <select id="neatFactor" onchange="saveProfileAndRecalc()">
+                    <option value="1.2">Sedentary / Desk Job (BMR × 1.2)</option>
+                    <option value="1.35">Lightly Active Routine (BMR × 1.35)</option>
+                    <option value="1.5">Active Job / On Feet (BMR × 1.5)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="summary-banner">
+            <div class="stat-box">
+                <div class="value" id="statToGo">10.0 kg</div>
+                <div class="label">Weight Difference to Goal</div>
+            </div>
+            <div class="stat-box">
+                <div class="value" id="statBMR">1,818 kcal</div>
+                <div class="label">Resting BMR (Mifflin-St Jeor)</div>
+            </div>
+            <div class="stat-box">
+                <div class="value" id="statBaseTDEE">2,181 kcal</div>
+                <div class="label">Base Daily Expenditure (excl. Walk/Run)</div>
+            </div>
+            <div class="stat-box">
+                <div class="value" id="statProteinTarget">136 - 170 g</div>
+                <div class="label">Recommended Daily Protein (1.6-2.0g/kg)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 14px 18px; background: #ebf8ff; border-color: #bee3f8;">
+        <div class="controls-bar" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label for="activeDate" style="margin:0; font-size: 0.96rem; color: var(--primary);">Selected Date for Food &amp; Activity Logs:</label>
+                <input type="date" id="activeDate" onchange="renderAll()">
+                <button onclick="addNewDay()" class="btn-accent">+ Add Next Day</button>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-muted);">
+                Saves automatically on your device.
+            </div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="card">
+            <h2>
+                <span>2. Daily Weight Log</span>
+                <button onclick="addWeightRow()">+ Add Entry</button>
+            </h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Registered Weight (kg)</th>
+                            <th>Change vs Start</th>
+                            <th>Remaining to Goal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weightTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>
+                <span>3. Daily Food Log (<span class="current-date-label"></span>)</span>
+                <button onclick="addFoodRow()">+ Add Food</button>
+            </h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Food / Meal Item</th>
+                            <th>Kcal</th>
+                            <th>Protein (g)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="foodTableBody"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total Daily Intake</td>
+                            <td id="totalFoodKcal">0 kcal</td>
+                            <td id="totalFoodProtein">0.0 g</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>
+            <span>4. Scientific Calorie Burn Log (<span class="current-date-label"></span>)</span>
+            <button onclick="addActivityRow()">+ Add Walk / Run</button>
+        </h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Activity Type</th>
+                        <th>Distance (km)</th>
+                        <th>Duration (min)</th>
+                        <th>Pace / Speed</th>
+                        <th>Walking Burned (Kcal)</th>
+                        <th>Running Burned (Kcal)</th>
+                        <th>Total Activity Kcal</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="activityTableBody"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4">Total Exercise Burned Kcal (Scientific MET &amp; Net Transport Cost)</td>
+                        <td id="totalWalkKcal">0 kcal</td>
+                        <td id="totalRunKcal">0 kcal</td>
+                        <td id="totalExerciseKcal">0 kcal</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="formula-note">
+            <strong>Scientific Calculation Methodology (Compendium of Physical Activities / ACSM):</strong><br>
+            • <strong>Base Expenditure (BMR × Activity Factor):</strong> Mifflin-St Jeor Equation: $BMR = (10 	imes 	ext{weight}_{kg}) + (6.25 	imes 	ext{height}_{cm}) - (5 	imes 	ext{age}) + s$ ($+5$ male, $-161$ female).<br>
+            • <strong>Walking &amp; Running Burn:</strong> Calculated via Metabolic Equivalents ($	ext{Kcal} = 	ext{MET} 	imes 3.5 	imes 	ext{Weight}_{kg} / 200 	imes 	ext{Duration}_{min}$) dynamically scaled by your speed ($	ext{km/h} = 	ext{Distance} / 	ext{Hours}$).
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>5. Daily Energy Balance: Burned vs. Entered Kcal &amp; Expected Weight</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Base Burn (BMR+NEAT)</th>
+                        <th>Walk + Run Burn</th>
+                        <th>Total Burned Kcal</th>
+                        <th>Entered Food Kcal</th>
+                        <th>Difference (Entered - Burned)</th>
+                        <th>Total Protein (g)</th>
+                        <th>Expected Weight (kg)</th>
+                        <th>Actual Weight (kg)</th>
+                    </tr>
+                </thead>
+                <tbody id="balanceTableBody"></tbody>
+            </table>
+        </div>
+        <div class="formula-note">
+            <strong>Expected Weight Model:</strong> Cumulative net energy balance divided by <strong>7,700 kcal per kg</strong> of body weight change ($\Delta 	ext{Weight}_{kg} = \sum (	ext{Entered Kcal} - 	ext{Total Burned Kcal}) / 7700$).
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>6. Expected Weight vs. Actual &amp; Target Weight Graph</h2>
+        <div class="chart-container">
+            <canvas id="weightChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+    }
+
+    const todayStr = new Date().toISOString().split("T")[0];
+
+    function getOffsetDate(daysOffset) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        return d.toISOString().split("T")[0];
+    }
+
+    const defaultState = {
+        profile: {
+            actualWeight: 85.0,
+            targetWeight: 75.0,
+            heightCm: 175,
+            ageYears: 30,
+            sex: "male",
+            neatFactor: 1.2
+        },
+        days: [
+            {
+                date: getOffsetDate(-2),
+                weight: 85.0,
+                foods: [
+                    { name: "Oatmeal with Whey Protein & Berries", kcal: 420, protein: 32 },
+                    { name: "Grilled Chicken Breast, Rice & Broccoli", kcal: 650, protein: 55 },
+                    { name: "Greek Yogurt & Almonds", kcal: 280, protein: 22 },
+                    { name: "Salmon Fillet with Sweet Potato", kcal: 610, protein: 42 }
+                ],
+                activities: [
+                    { type: "walking", distanceKm: 4.5, durationMin: 50 },
+                    { type: "running", distanceKm: 3.0, durationMin: 18 }
+                ]
+            },
+            {
+                date: getOffsetDate(-1),
+                weight: 84.8,
+                foods: [
+                    { name: "3 Scrambled Eggs & Wholegrain Toast", kcal: 440, protein: 26 },
+                    { name: "Tuna Salad Wrap", kcal: 520, protein: 44 },
+                    { name: "Cottage Cheese & Apple", kcal: 220, protein: 24 },
+                    { name: "Lean Beef Stir Fry & Veggies", kcal: 680, protein: 50 }
+                ],
+                activities: [
+                    { type: "walking", distanceKm: 6.0, durationMin: 68 }
+                ]
+            },
+            {
+                date: todayStr,
+                weight: 84.6,
+                foods: [
+                    { name: "Protein Smoothie & Banana", kcal: 380, protein: 35 },
+                    { name: "Turkey Breast Sandwich & Salad", kcal: 540, protein: 42 }
+                ],
+                activities: [
+                    { type: "running", distanceKm: 5.0, durationMin: 28 }
+                ]
+            }
+        ]
+    };
+
+    let appState = JSON.parse(localStorage.getItem("weightKcalTrackerPwaV1")) || defaultState;
+    let weightChartInstance = null;
+
+    function saveState() {
+        localStorage.setItem("weightKcalTrackerPwaV1", JSON.stringify(appState));
+    }
+
+    function resetAllData() {
+        appState = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        loadProfileInputs();
+        document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
+        renderAll();
+    }
+
+    function loadProfileInputs() {
+        document.getElementById("actualWeight").value = appState.profile.actualWeight;
+        document.getElementById("targetWeight").value = appState.profile.targetWeight;
+        document.getElementById("heightCm").value = appState.profile.heightCm;
+        document.getElementById("ageYears").value = appState.profile.ageYears;
+        document.getElementById("sex").value = appState.profile.sex;
+        document.getElementById("neatFactor").value = appState.profile.neatFactor;
+    }
+
+    function saveProfileAndRecalc() {
+        appState.profile.actualWeight = parseFloat(document.getElementById("actualWeight").value) || 70;
+        appState.profile.targetWeight = parseFloat(document.getElementById("targetWeight").value) || 65;
+        appState.profile.heightCm = parseFloat(document.getElementById("heightCm").value) || 170;
+        appState.profile.ageYears = parseFloat(document.getElementById("ageYears").value) || 30;
+        appState.profile.sex = document.getElementById("sex").value;
+        appState.profile.neatFactor = parseFloat(document.getElementById("neatFactor").value) || 1.2;
+        saveState();
+        renderAll();
+    }
+
+    function calculateBMR(weightKg) {
+        const { heightCm, ageYears, sex } = appState.profile;
+        const s = sex === "male" ? 5 : -161;
+        return (10 * weightKg) + (6.25 * heightCm) - (5 * ageYears) + s;
+    }
+
+    function calculateExerciseKcal(type, distanceKm, durationMin, weightKg) {
+        if (distanceKm <= 0 || durationMin <= 0) return 0;
+        const speedKmh = distanceKm / (durationMin / 60);
+        let met = 3.5;
+
+        if (type === "walking") {
+            if (speedKmh < 3.2) met = 2.0;
+            else if (speedKmh < 4.0) met = 2.8;
+            else if (speedKmh < 4.8) met = 3.0;
+            else if (speedKmh < 5.6) met = 3.5;
+            else if (speedKmh < 6.4) met = 4.3;
+            else if (speedKmh < 7.2) met = 5.0;
+            else met = 6.5;
+        } else {
+            if (speedKmh < 6.5) met = 6.0;
+            else if (speedKmh < 8.0) met = 8.3;
+            else if (speedKmh < 9.7) met = 9.8;
+            else if (speedKmh < 10.8) met = 10.5;
+            else if (speedKmh < 11.3) met = 11.0;
+            else if (speedKmh < 12.1) met = 11.5;
+            else if (speedKmh < 13.0) met = 11.8;
+            else if (speedKmh < 14.5) met = 12.8;
+            else if (speedKmh < 16.0) met = 14.5;
+            else met = 16.0;
+        }
+        return (met * 3.5 * weightKg / 200) * durationMin;
+    }
+
+    function ensureDayExists(dateStr) {
+        let day = appState.days.find(d => d.date === dateStr);
+        if (!day) {
+            day = { date: dateStr, weight: null, foods: [], activities: [] };
+            appState.days.push(day);
+            appState.days.sort((a, b) => a.date.localeCompare(b.date));
+            saveState();
+        }
+        return day;
+    }
+
+    function addNewDay() {
+        appState.days.sort((a, b) => a.date.localeCompare(b.date));
+        const lastDateStr = appState.days.length > 0 ? appState.days[appState.days.length - 1].date : todayStr;
+        const nextDate = new Date(lastDateStr + "T00:00:00");
+        nextDate.setDate(nextDate.getDate() + 1);
+        const nextDateStr = nextDate.toISOString().split("T")[0];
+        ensureDayExists(nextDateStr);
+        document.getElementById("activeDate").value = nextDateStr;
+        renderAll();
+    }
+
+    function addWeightRow() { addNewDay(); }
+
+    function updateDayWeight(dateStr, val) {
+        const day = ensureDayExists(dateStr);
+        day.weight = val === "" ? null : parseFloat(val);
+        saveState();
+        renderAll();
+    }
+
+    function deleteDay(dateStr) {
+        if (appState.days.length <= 1) return;
+        appState.days = appState.days.filter(d => d.date !== dateStr);
+        saveState();
+        if (document.getElementById("activeDate").value === dateStr) {
+            document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
+        }
+        renderAll();
+    }
+
+    function addFoodRow() {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.foods.push({ name: "New Meal / Food", kcal: 300, protein: 20 });
+        saveState();
+        renderAll();
+    }
+
+    function updateFood(index, field, value) {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.foods[index][field] = field === "name" ? value : (parseFloat(value) || 0);
+        saveState();
+        renderAll();
+    }
+
+    function deleteFood(index) {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.foods.splice(index, 1);
+        saveState();
+        renderAll();
+    }
+
+    function addActivityRow() {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.activities.push({ type: "walking", distanceKm: 3.0, durationMin: 35 });
+        saveState();
+        renderAll();
+    }
+
+    function updateActivity(index, field, value) {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.activities[index][field] = field === "type" ? value : (parseFloat(value) || 0);
+        saveState();
+        renderAll();
+    }
+
+    function deleteActivity(index) {
+        const day = ensureDayExists(document.getElementById("activeDate").value);
+        day.activities.splice(index, 1);
+        saveState();
+        renderAll();
+    }
+
+    function renderAll() {
+        appState.days.sort((a, b) => a.date.localeCompare(b.date));
+        const activeDateStr = document.getElementById("activeDate").value || todayStr;
+        const activeDay = ensureDayExists(activeDateStr);
+
+        document.querySelectorAll(".current-date-label").forEach(el => el.textContent = activeDateStr);
+
+        const { actualWeight, targetWeight, neatFactor } = appState.profile;
+        const weightDiff = actualWeight - targetWeight;
+        const bmr = calculateBMR(actualWeight);
+        const baseTdee = bmr * neatFactor;
+        const protMin = Math.round(targetWeight * 1.6);
+        const protMax = Math.round(targetWeight * 2.0);
+
+        document.getElementById("statToGo").textContent = (weightDiff > 0 ? "-" : "+") + Math.abs(weightDiff).toFixed(1) + " kg";
+        document.getElementById("statBMR").textContent = Math.round(bmr).toLocaleString() + " kcal";
+        document.getElementById("statBaseTDEE").textContent = Math.round(baseTdee).toLocaleString() + " kcal";
+        document.getElementById("statProteinTarget").textContent = `${protMin} - ${protMax} g`;
+
+        const weightTbody = document.getElementById("weightTableBody");
+        weightTbody.innerHTML = "";
+        appState.days.forEach(day => {
+            const w = day.weight;
+            const vsStart = w !== null ? (w - actualWeight).toFixed(1) + " kg" : "-";
+            const toGoal = w !== null ? (w - targetWeight).toFixed(1) + " kg" : "-";
+            const tr = document.createElement("tr");
+            if (day.date === activeDateStr) tr.style.backgroundColor = "#ebf8ff";
+            tr.innerHTML = `
+                <td><strong style="cursor:pointer; color:var(--primary);" onclick="document.getElementById('activeDate').value='${day.date}'; renderAll();">${day.date}</strong></td>
+                <td><input type="number" step="0.1" style="width:85px;" value="${w !== null ? w : ""}" placeholder="kg" onchange="updateDayWeight('${day.date}', this.value)"></td>
+                <td>${vsStart}</td>
+                <td>${toGoal}</td>
+                <td><button class="btn-danger" onclick="deleteDay('${day.date}')">Delete</button></td>
+            `;
+            weightTbody.appendChild(tr);
+        });
+
+        const foodTbody = document.getElementById("foodTableBody");
+        foodTbody.innerHTML = "";
+        let dayTotalFoodKcal = 0;
+        let dayTotalFoodProtein = 0;
+        activeDay.foods.forEach((food, idx) => {
+            dayTotalFoodKcal += Number(food.kcal) || 0;
+            dayTotalFoodProtein += Number(food.protein) || 0;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><input type="text" style="width:100%; min-width:130px;" value="${food.name}" onchange="updateFood(${idx}, 'name', this.value)"></td>
+                <td><input type="number" style="width:80px;" value="${food.kcal}" onchange="updateFood(${idx}, 'kcal', this.value)"></td>
+                <td><input type="number" step="0.1" style="width:80px;" value="${food.protein}" onchange="updateFood(${idx}, 'protein', this.value)"></td>
+                <td><button class="btn-danger" onclick="deleteFood(${idx})">Remove</button></td>
+            `;
+            foodTbody.appendChild(tr);
+        });
+        document.getElementById("totalFoodKcal").textContent = Math.round(dayTotalFoodKcal).toLocaleString() + " kcal";
+        document.getElementById("totalFoodProtein").textContent = dayTotalFoodProtein.toFixed(1) + " g";
+
+        const activityTbody = document.getElementById("activityTableBody");
+        activityTbody.innerHTML = "";
+        let dayWalkKcal = 0;
+        let dayRunKcal = 0;
+        const refWeight = activeDay.weight || actualWeight;
+
+        activeDay.activities.forEach((act, idx) => {
+            const burned = calculateExerciseKcal(act.type, act.distanceKm, act.durationMin, refWeight);
+            const walkBurn = act.type === "walking" ? burned : 0;
+            const runBurn = act.type === "running" ? burned : 0;
+            dayWalkKcal += walkBurn;
+            dayRunKcal += runBurn;
+            const speed = act.durationMin > 0 ? (act.distanceKm / (act.durationMin / 60)).toFixed(1) : "0.0";
+            const pace = act.distanceKm > 0 ? (act.durationMin / act.distanceKm).toFixed(1) : "0.0";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <select onchange="updateActivity(${idx}, 'type', this.value)">
+                        <option value="walking" ${act.type === "walking" ? "selected" : ""}>Walking</option>
+                        <option value="running" ${act.type === "running" ? "selected" : ""}>Running</option>
+                    </select>
+                </td>
+                <td><input type="number" step="0.1" style="width:80px;" value="${act.distanceKm}" onchange="updateActivity(${idx}, 'distanceKm', this.value)"></td>
+                <td><input type="number" step="1" style="width:80px;" value="${act.durationMin}" onchange="updateActivity(${idx}, 'durationMin', this.value)"></td>
+                <td>${speed} km/h (${pace} min/km)</td>
+                <td>${Math.round(walkBurn)} kcal</td>
+                <td>${Math.round(runBurn)} kcal</td>
+                <td><strong>${Math.round(burned)} kcal</strong></td>
+                <td><button class="btn-danger" onclick="deleteActivity(${idx})">Remove</button></td>
+            `;
+            activityTbody.appendChild(tr);
+        });
+        document.getElementById("totalWalkKcal").textContent = Math.round(dayWalkKcal).toLocaleString() + " kcal";
+        document.getElementById("totalRunKcal").textContent = Math.round(dayRunKcal).toLocaleString() + " kcal";
+        document.getElementById("totalExerciseKcal").textContent = Math.round(dayWalkKcal + dayRunKcal).toLocaleString() + " kcal";
+
+        const balanceTbody = document.getElementById("balanceTableBody");
+        balanceTbody.innerHTML = "";
+        let runningExpectedWeight = actualWeight;
+        const chartLabels = [];
+        const chartExpectedWeights = [];
+        const chartActualWeights = [];
+        const chartTargetWeights = [];
+
+        appState.days.forEach(day => {
+            const currentW = day.weight || runningExpectedWeight;
+            const dayBaseBurn = calculateBMR(currentW) * neatFactor;
+            let dayExBurn = 0;
+            day.activities.forEach(act => {
+                dayExBurn += calculateExerciseKcal(act.type, act.distanceKm, act.durationMin, currentW);
+            });
+            const totalBurned = dayBaseBurn + dayExBurn;
+
+            let enteredKcal = 0;
+            let totalProt = 0;
+            day.foods.forEach(f => {
+                enteredKcal += Number(f.kcal) || 0;
+                totalProt += Number(f.protein) || 0;
+            });
+
+            const diffKcal = enteredKcal - totalBurned;
+            runningExpectedWeight = runningExpectedWeight + (diffKcal / 7700);
+            const badgeClass = diffKcal <= 0 ? "badge-deficit" : "badge-surplus";
+            const sign = diffKcal > 0 ? "+" : "";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${day.date}</strong></td>
+                <td>${Math.round(dayBaseBurn).toLocaleString()} kcal</td>
+                <td>${Math.round(dayExBurn).toLocaleString()} kcal</td>
+                <td><strong>${Math.round(totalBurned).toLocaleString()} kcal</strong></td>
+                <td>${Math.round(enteredKcal).toLocaleString()} kcal</td>
+                <td><span class="${badgeClass}">${sign}${Math.round(diffKcal).toLocaleString()} kcal</span></td>
+                <td>${totalProt.toFixed(1)} g</td>
+                <td><strong>${runningExpectedWeight.toFixed(2)} kg</strong></td>
+                <td>${day.weight !== null ? day.weight.toFixed(1) + " kg" : "-"}</td>
+            `;
+            balanceTbody.appendChild(tr);
+
+            chartLabels.push(day.date);
+            chartExpectedWeights.push(Number(runningExpectedWeight.toFixed(2)));
+            chartActualWeights.push(day.weight !== null ? day.weight : null);
+            chartTargetWeights.push(targetWeight);
+        });
+
+        renderChart(chartLabels, chartExpectedWeights, chartActualWeights, chartTargetWeights);
+    }
+
+    function renderChart(labels, expectedData, actualData, targetData) {
+        const ctx = document.getElementById("weightChart").getContext("2d");
+        if (weightChartInstance) weightChartInstance.destroy();
+        weightChartInstance = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Expected Weight (kg)",
+                        data: expectedData,
+                        borderColor: "#2b6cb0",
+                        backgroundColor: "rgba(43, 108, 176, 0.1)",
+                        borderWidth: 3,
+                        tension: 0.25,
+                        fill: true,
+                        pointRadius: 5
+                    },
+                    {
+                        label: "Actual Registered Weight (kg)",
+                        data: actualData,
+                        borderColor: "#38a169",
+                        backgroundColor: "#38a169",
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        spanGaps: true,
+                        pointRadius: 6
+                    },
+                    {
+                        label: "Goal Weight (kg)",
+                        data: targetData,
+                        borderColor: "#e53e3e",
+                        borderWidth: 2,
+                        borderDash: [8, 4],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: { legend: { position: "top" } },
+                scales: {
+                    y: { title: { display: true, text: "Weight (kg)" } },
+                    x: { title: { display: true, text: "Date" } }
+                }
+            }
+        });
+    }
+
+    loadProfileInputs();
+    document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
+    renderAll();
+</script>
+
+</body>
+</html>
