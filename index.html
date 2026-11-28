@@ -3,423 +3,601 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2b6cb0">
+    <meta name="theme-color" content="#1d4ed8">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <title>Daily Weight, Calorie &amp; Protein Tracker</title>
+    <title>Weight &amp; Kcal Tracker</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-color: #f4f7f6;
-            --card-bg: #ffffff;
-            --primary: #2b6cb0;
-            --primary-hover: #2c5282;
-            --accent: #38a169;
-            --danger: #e53e3e;
-            --text-main: #2d3748;
-            --text-muted: #718096;
-            --border-color: #e2e8f0;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #1d4ed8;
+            --accent: #15803d;
+            --danger: #dc2626;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
         }
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding: 16px;
+            background: var(--bg);
+            color: var(--text);
+            padding: 10px;
+            font-size: 14px;
+            line-height: 1.4;
         }
-        .container {
-            max-width: 1200px;
+        .app {
+            max-width: 960px;
             margin: 0 auto;
         }
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        header h1 {
-            color: var(--primary);
-            font-size: 1.8rem;
-            margin-bottom: 4px;
-        }
-        header p {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-        }
-        .card {
-            background: var(--card-bg);
+        /* Top Sticky Day Bar */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            padding: 18px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         }
-        .card h2 {
-            font-size: 1.18rem;
-            margin-bottom: 14px;
-            color: var(--primary);
-            border-bottom: 2px solid var(--bg-color);
-            padding-bottom: 8px;
+        .top-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+        .app-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+        .day-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .kpi {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 5px 6px;
+            text-align: center;
+        }
+        .kpi .val {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+        .kpi .lbl {
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        /* Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .tab-btn {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+        .panel {
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+        /* Cards & Compact Inputs */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: var(--primary);
+        }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
-        .profile-grid {
+        .row-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 14px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
         }
-        .form-group {
+        .field {
             display: flex;
             flex-direction: column;
         }
         label {
-            font-size: 0.84rem;
+            font-size: 0.75rem;
             font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 4px;
+            color: var(--muted);
+            margin-bottom: 2px;
         }
         input, select {
-            padding: 8px 10px;
-            border: 1px solid var(--border-color);
+            width: 100%;
+            padding: 7px 8px;
+            border: 1px solid #cbd5e1;
             border-radius: 6px;
-            font-size: 0.94rem;
-            color: var(--text-main);
+            font-size: 0.9rem;
             background: #fff;
+            color: var(--text);
         }
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
-        }
-        .summary-banner {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
-        }
-        .stat-box {
-            background: var(--bg-color);
-            padding: 12px 14px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .stat-box .value {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-        .stat-box .label {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-        .controls-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
         }
         button {
-            background-color: var(--primary);
-            color: white;
+            background: var(--primary);
+            color: #fff;
             border: none;
-            padding: 8px 14px;
             border-radius: 6px;
+            padding: 7px 11px;
+            font-weight: 700;
+            font-size: 0.82rem;
             cursor: pointer;
+            white-space: nowrap;
+        }
+        button.btn-green {
+            background: var(--accent);
+        }
+        button.btn-finish {
+            background: linear-gradient(135deg, #1d4ed8, #15803d);
+            padding: 7px 12px;
+        }
+        button.btn-ghost {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+        }
+        button.btn-del {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 4px 8px;
+            font-size: 0.78rem;
+        }
+        /* Editable Logged Food Rows */
+        .item-list {
+            margin-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        .food-edit-row {
+            display: grid;
+            grid-template-columns: 1.5fr 72px 72px 62px auto;
+            gap: 5px;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .food-edit-row input {
+            padding: 5px 6px;
+            font-size: 0.82rem;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .item-title {
             font-weight: 600;
             font-size: 0.88rem;
-            transition: background 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        button:hover {
-            background-color: var(--primary-hover);
+        .item-sub {
+            font-size: 0.76rem;
+            color: var(--muted);
         }
-        button.btn-accent {
-            background-color: var(--accent);
+        .total-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            padding: 7px 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
         }
-        button.btn-accent:hover {
-            background-color: #2f855a;
+        .sub-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 9px;
+            margin-top: 8px;
+            display: none;
         }
-        button.btn-danger {
-            background-color: var(--danger);
-            padding: 4px 10px;
-            font-size: 0.8rem;
+        .toast {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
-        button.btn-danger:hover {
-            background-color: #c53030;
-        }
-        .table-responsive {
+        /* Compact Table */
+        .table-wrap {
             overflow-x: auto;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
+            font-size: 0.82rem;
         }
         th, td {
-            padding: 9px 10px;
+            padding: 6px 7px;
             text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-        th {
-            background-color: var(--bg-color);
-            font-weight: 600;
-            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
             white-space: nowrap;
         }
-        tfoot td {
-            font-weight: 700;
-            background-color: #edf2f7;
-            border-top: 2px solid #cbd5e0;
-        }
-        .badge-deficit {
-            background: #c6f6d5;
-            color: #22543d;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 0.8rem;
-        }
-        .badge-surplus {
-            background: #fed7d7;
-            color: #742a2a;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 0.8rem;
-        }
-        .formula-note {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-top: 8px;
+        th {
             background: #f8fafc;
-            padding: 10px;
-            border-left: 3px solid var(--primary);
-            border-radius: 4px;
+            color: var(--muted);
+            font-weight: 700;
         }
-        .chart-container {
+        .pill-ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .pill-over {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .chart-box {
             position: relative;
-            height: 340px;
+            height: 270px;
             width: 100%;
-        }
-        .two-col {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        @media (max-width: 900px) {
-            .two-col {
-                grid-template-columns: 1fr;
-            }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <header>
-        <h1>Weight, Nutrition &amp; Energy Balance Tracker</h1>
-        <p>Track daily weight, food intake (Kcal &amp; Protein), scientific exercise burn, and expected weight trajectory</p>
-    </header>
+<div class="app">
+    <div id="toast" class="toast"></div>
 
-    <div class="card">
-        <h2>
-            <span>1. Actual Weight &amp; Target Goal</span>
-            <button onclick="resetAllData()" class="btn-danger" title="Reset all saved browser data">Reset All Data</button>
-        </h2>
-        <div class="profile-grid">
-            <div class="form-group">
-                <label for="actualWeight">Actual Starting Weight (kg)</label>
-                <input type="number" id="actualWeight" step="0.1" value="85.0" onchange="saveProfileAndRecalc()">
-            </div>
-            <div class="form-group">
-                <label for="targetWeight">Weight to Achieve (kg)</label>
-                <input type="number" id="targetWeight" step="0.1" value="75.0" onchange="saveProfileAndRecalc()">
-            </div>
-            <div class="form-group">
-                <label for="heightCm">Height (cm) <small>(for BMR)</small></label>
-                <input type="number" id="heightCm" value="175" onchange="saveProfileAndRecalc()">
-            </div>
-            <div class="form-group">
-                <label for="ageYears">Age (years)</label>
-                <input type="number" id="ageYears" value="30" onchange="saveProfileAndRecalc()">
-            </div>
-            <div class="form-group">
-                <label for="sex">Biological Sex</label>
-                <select id="sex" onchange="saveProfileAndRecalc()">
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="neatFactor">Daily Base Activity (excl. logged walk/run)</label>
-                <select id="neatFactor" onchange="saveProfileAndRecalc()">
-                    <option value="1.2">Sedentary / Desk Job (BMR × 1.2)</option>
-                    <option value="1.35">Lightly Active Routine (BMR × 1.35)</option>
-                    <option value="1.5">Active Job / On Feet (BMR × 1.5)</option>
-                </select>
+    <!-- STICKY TOP BAR -->
+    <div class="top-bar">
+        <div class="top-row">
+            <span class="app-title">Weight &amp; Kcal Tracker</span>
+            <div class="day-controls">
+                <input type="date" id="activeDate" style="width:auto; padding:5px 7px;" onchange="renderAll()">
+                <button class="btn-finish" onclick="finishDayAndStartNext()">&#10003; Finish Day &rarr; Next</button>
             </div>
         </div>
-
-        <div class="summary-banner">
-            <div class="stat-box">
-                <div class="value" id="statToGo">10.0 kg</div>
-                <div class="label">Weight Difference to Goal</div>
+        <div class="kpi-strip">
+            <div class="kpi">
+                <div class="val" id="kpiEaten">0</div>
+                <div class="lbl">Eaten Kcal</div>
             </div>
-            <div class="stat-box">
-                <div class="value" id="statBMR">1,818 kcal</div>
-                <div class="label">Resting BMR (Mifflin-St Jeor)</div>
+            <div class="kpi">
+                <div class="val" id="kpiBurned">2,181</div>
+                <div class="lbl">Burned Kcal</div>
             </div>
-            <div class="stat-box">
-                <div class="value" id="statBaseTDEE">2,181 kcal</div>
-                <div class="label">Base Daily Expenditure (excl. Walk/Run)</div>
+            <div class="kpi">
+                <div class="val" id="kpiNet">-2,181</div>
+                <div class="lbl">Net Balance</div>
             </div>
-            <div class="stat-box">
-                <div class="value" id="statProteinTarget">136 - 170 g</div>
-                <div class="label">Recommended Daily Protein (1.6-2.0g/kg)</div>
+            <div class="kpi">
+                <div class="val" id="kpiProtein">0g</div>
+                <div class="lbl">Protein</div>
             </div>
         </div>
     </div>
 
-    <div class="card" style="padding: 14px 18px; background: #ebf8ff; border-color: #bee3f8;">
-        <div class="controls-bar" style="justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <label for="activeDate" style="margin:0; font-size: 0.96rem; color: var(--primary);">Selected Date for Food &amp; Activity Logs:</label>
-                <input type="date" id="activeDate" onchange="renderAll()">
-                <button onclick="addNewDay()" class="btn-accent">+ Add Next Day</button>
-            </div>
-            <div style="font-size: 0.84rem; color: var(--text-muted);">
-                Saves automatically on your device.
-            </div>
-        </div>
+    <!-- NAVIGATION TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" id="tabBtnToday" onclick="switchTab('today')">1. Today's Log</button>
+        <button class="tab-btn" id="tabBtnProgress" onclick="switchTab('progress')">2. Graph &amp; History</button>
+        <button class="tab-btn" id="tabBtnSetup" onclick="switchTab('setup')">3. Profile &amp; Food DB</button>
     </div>
 
-    <div class="two-col">
+    <!-- TAB 1: TODAY'S LOG (COMPACT STEP-BY-STEP) -->
+    <div id="panel-today" class="panel active">
+        <!-- Step A: Morning Weight -->
         <div class="card">
-            <h2>
-                <span>2. Daily Weight Log</span>
-                <button onclick="addWeightRow()">+ Add Entry</button>
-            </h2>
-            <div class="table-responsive">
+            <div class="card-header">
+                <span>Step 1 &bull; Today's Weight (<span class="lblDate"></span>)</span>
+                <span id="weightGoalHint" style="font-size:0.78rem; color:var(--muted);">Goal: 75.0 kg</span>
+            </div>
+            <div class="row-2" style="align-items:end;">
+                <div class="field">
+                    <label for="todayWeightInput">Registered Weight (kg)</label>
+                    <input type="number" id="todayWeightInput" step="0.1" placeholder="e.g. 84.6" onchange="updateTodayWeight(this.value)">
+                </div>
+                <div class="field">
+                    <label>Status vs Start (<span id="startWeightLbl">85.0</span> kg)</label>
+                    <input type="text" id="todayWeightDiff" readonly value="Not weighed yet" style="background:#f8fafc; font-weight:700;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Step B: Add & Edit Food (Gram & Kcal Directly Editable) -->
+        <div class="card">
+            <div class="card-header">
+                <span>Step 2 &bull; Food &amp; Protein</span>
+                <button class="btn-ghost" onclick="toggleBox('quickCustomFoodBox')">+ Quick Custom Item</button>
+            </div>
+
+            <div class="row-2" style="margin-bottom:6px;">
+                <div class="field">
+                    <label for="foodCatFilter">Category</label>
+                    <select id="foodCatFilter" onchange="populateFoodDropdown()">
+                        <option value="ALL">All Foods</option>
+                        <option value="My Custom Foods">My Custom Foods</option>
+                        <option value="Protein & Meat">Protein &amp; Meat</option>
+                        <option value="Fish & Seafood">Fish &amp; Seafood</option>
+                        <option value="Eggs & Dairy">Eggs &amp; Dairy</option>
+                        <option value="Carbs & Grains">Carbs &amp; Grains</option>
+                        <option value="Fruits & Veg">Fruits &amp; Veg</option>
+                        <option value="Healthy Fats & Nuts">Healthy Fats &amp; Nuts</option>
+                        <option value="Snacks & Drinks">Snacks &amp; Drinks</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="foodDbSelect">Food Item</label>
+                    <select id="foodDbSelect" onchange="onFoodSelectChange()"></select>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:end;">
+                <div class="field">
+                    <label for="foodQtyInput" id="foodQtyLabel">Gram (g) &mdash; <span id="foodPreview" style="color:var(--primary);">0 kcal, 0g P</span></label>
+                    <input type="number" id="foodQtyInput" min="0.5" step="5" value="150" oninput="updateFoodPreview()">
+                </div>
+                <button class="btn-green" onclick="addDbFoodToDay()">+ Add Food</button>
+            </div>
+
+            <!-- One-time quick custom item -->
+            <div id="quickCustomFoodBox" class="sub-box">
+                <div style="display:grid; grid-template-columns: 1.4fr 0.7fr 0.8fr 0.8fr; gap:6px; margin-bottom:6px;">
+                    <div class="field">
+                        <label>Name</label>
+                        <input type="text" id="qFoodName" placeholder="Meal name">
+                    </div>
+                    <div class="field">
+                        <label>Gram (g)</label>
+                        <input type="number" id="qFoodGram" placeholder="200">
+                    </div>
+                    <div class="field">
+                        <label>Kcal</label>
+                        <input type="number" id="qFoodKcal" placeholder="350">
+                    </div>
+                    <div class="field">
+                        <label>Prot (g)</label>
+                        <input type="number" id="qFoodProt" step="0.1" placeholder="25">
+                    </div>
+                </div>
+                <button class="btn-green" style="width:100%;" onclick="addOneTimeFood()">Add One-Time Meal to Today</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1.5fr 72px 72px 62px auto; gap:5px; margin-top:8px; font-size:0.7rem; font-weight:700; color:var(--muted);">
+                <span>Item</span>
+                <span style="text-align:center;">Gram / Qty</span>
+                <span style="text-align:center;">Kcal</span>
+                <span style="text-align:center;">Prot (g)</span>
+                <span></span>
+            </div>
+            <div class="item-list" id="todayFoodList" style="margin-top:2px;"></div>
+            <div class="total-bar">
+                <span>Total Food Today</span>
+                <span id="foodTotalText">0 kcal &bull; 0.0 g protein</span>
+            </div>
+        </div>
+
+        <!-- Step C: Add Walking / Running -->
+        <div class="card">
+            <div class="card-header">
+                <span>Step 3 &bull; Walking &amp; Running Burn</span>
+                <span id="baseBurnHint" style="font-size:0.76rem; color:var(--muted);">Base burn: 2,181 kcal</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1.1fr 0.9fr 0.9fr auto; gap:6px; align-items:end;">
+                <div class="field">
+                    <label>Type</label>
+                    <select id="actTypeInput">
+                        <option value="walking">Walking</option>
+                        <option value="running">Running</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Km</label>
+                    <input type="number" id="actKmInput" step="0.1" value="3.0">
+                </div>
+                <div class="field">
+                    <label>Min</label>
+                    <input type="number" id="actMinInput" step="1" value="35">
+                </div>
+                <button class="btn-green" onclick="addActivityToDay()">+ Add</button>
+            </div>
+
+            <div class="item-list" id="todayActList"></div>
+            <div class="total-bar">
+                <span>Exercise Burned</span>
+                <span id="actTotalText">Walk: 0 &bull; Run: 0 &bull; Total: 0 kcal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: GRAPH & HISTORY -->
+    <div id="panel-progress" class="panel">
+        <div class="card">
+            <div class="card-header">
+                <span>Expected Weight vs. Actual &amp; Goal</span>
+            </div>
+            <div class="chart-box">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Saved Days Summary</span>
+                <span style="font-size:0.75rem; color:var(--muted);">Tap date to edit</span>
+            </div>
+            <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>Registered Weight (kg)</th>
-                            <th>Change vs Start</th>
-                            <th>Remaining to Goal</th>
-                            <th>Action</th>
+                            <th>Burned</th>
+                            <th>Eaten</th>
+                            <th>Diff</th>
+                            <th>Prot</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th></th>
                         </tr>
                     </thead>
-                    <tbody id="weightTableBody"></tbody>
+                    <tbody id="historyTableBody"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: PROFILE & CUSTOM FOOD DATABASE -->
+    <div id="panel-setup" class="panel">
+        <div class="card">
+            <div class="card-header">
+                <span>Add New Food to Your Permanent Database</span>
+            </div>
+            <div class="row-2" style="margin-bottom:6px;">
+                <div class="field">
+                    <label>Food Name</label>
+                    <input type="text" id="dbNewName" placeholder="e.g. Protein Shake / Skyr">
+                </div>
+                <div class="field">
+                    <label>Category</label>
+                    <select id="dbNewCat">
+                        <option value="My Custom Foods">My Custom Foods</option>
+                        <option value="Protein & Meat">Protein &amp; Meat</option>
+                        <option value="Fish & Seafood">Fish &amp; Seafood</option>
+                        <option value="Eggs & Dairy">Eggs &amp; Dairy</option>
+                        <option value="Carbs & Grains">Carbs &amp; Grains</option>
+                        <option value="Fruits & Veg">Fruits &amp; Veg</option>
+                        <option value="Healthy Fats & Nuts">Healthy Fats &amp; Nuts</option>
+                        <option value="Snacks & Drinks">Snacks &amp; Drinks</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row-3" style="margin-bottom:8px;">
+                <div class="field">
+                    <label>Measured By</label>
+                    <select id="dbNewBasis">
+                        <option value="100g">Per 100g</option>
+                        <option value="unit">Per 1 Unit</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Kcal</label>
+                    <input type="number" id="dbNewKcal" placeholder="120">
+                </div>
+                <div class="field">
+                    <label>Protein (g)</label>
+                    <input type="number" id="dbNewProt" step="0.1" placeholder="24">
+                </div>
+            </div>
+            <button class="btn-green" style="width:100%;" onclick="saveFoodToDb()">Save Food Permanently to Database</button>
+
+            <div class="item-list" id="customDbList"></div>
         </div>
 
         <div class="card">
-            <h2>
-                <span>3. Daily Food Log (<span class="current-date-label"></span>)</span>
-                <button onclick="addFoodRow()">+ Add Food</button>
-            </h2>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Food / Meal Item</th>
-                            <th>Kcal</th>
-                            <th>Protein (g)</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="foodTableBody"></tbody>
-                    <tfoot>
-                        <tr>
-                            <td>Total Daily Intake</td>
-                            <td id="totalFoodKcal">0 kcal</td>
-                            <td id="totalFoodProtein">0.0 g</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
+            <div class="card-header">
+                <span>Body Profile &amp; Weight Goal</span>
+                <button class="btn-del" onclick="resetAllData()">Reset All</button>
             </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>
-            <span>4. Scientific Calorie Burn Log (<span class="current-date-label"></span>)</span>
-            <button onclick="addActivityRow()">+ Add Walk / Run</button>
-        </h2>
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Activity Type</th>
-                        <th>Distance (km)</th>
-                        <th>Duration (min)</th>
-                        <th>Pace / Speed</th>
-                        <th>Walking Burned (Kcal)</th>
-                        <th>Running Burned (Kcal)</th>
-                        <th>Total Activity Kcal</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="activityTableBody"></tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="4">Total Exercise Burned Kcal (Scientific MET &amp; Net Transport Cost)</td>
-                        <td id="totalWalkKcal">0 kcal</td>
-                        <td id="totalRunKcal">0 kcal</td>
-                        <td id="totalExerciseKcal">0 kcal</td>
-                        <td></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-        <div class="formula-note">
-            <strong>Scientific Calculation Methodology (Compendium of Physical Activities / ACSM):</strong><br>
-            • <strong>Base Expenditure (BMR × Activity Factor):</strong> Mifflin-St Jeor Equation: $BMR = (10 	imes 	ext{weight}_{kg}) + (6.25 	imes 	ext{height}_{cm}) - (5 	imes 	ext{age}) + s$ ($+5$ male, $-161$ female).<br>
-            • <strong>Walking &amp; Running Burn:</strong> Calculated via Metabolic Equivalents ($	ext{Kcal} = 	ext{MET} 	imes 3.5 	imes 	ext{Weight}_{kg} / 200 	imes 	ext{Duration}_{min}$) dynamically scaled by your speed ($	ext{km/h} = 	ext{Distance} / 	ext{Hours}$).
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>5. Daily Energy Balance: Burned vs. Entered Kcal &amp; Expected Weight</h2>
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Base Burn (BMR+NEAT)</th>
-                        <th>Walk + Run Burn</th>
-                        <th>Total Burned Kcal</th>
-                        <th>Entered Food Kcal</th>
-                        <th>Difference (Entered - Burned)</th>
-                        <th>Total Protein (g)</th>
-                        <th>Expected Weight (kg)</th>
-                        <th>Actual Weight (kg)</th>
-                    </tr>
-                </thead>
-                <tbody id="balanceTableBody"></tbody>
-            </table>
-        </div>
-        <div class="formula-note">
-            <strong>Expected Weight Model:</strong> Cumulative net energy balance divided by <strong>7,700 kcal per kg</strong> of body weight change ($\Delta 	ext{Weight}_{kg} = \sum (	ext{Entered Kcal} - 	ext{Total Burned Kcal}) / 7700$).
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>6. Expected Weight vs. Actual &amp; Target Weight Graph</h2>
-        <div class="chart-container">
-            <canvas id="weightChart"></canvas>
+            <div class="row-2" style="margin-bottom:8px;">
+                <div class="field">
+                    <label>Starting Weight (kg)</label>
+                    <input type="number" id="profStartWeight" step="0.1" onchange="saveProfile()">
+                </div>
+                <div class="field">
+                    <label>Target Weight (kg)</label>
+                    <input type="number" id="profTargetWeight" step="0.1" onchange="saveProfile()">
+                </div>
+            </div>
+            <div class="row-3" style="margin-bottom:8px;">
+                <div class="field">
+                    <label>Height (cm)</label>
+                    <input type="number" id="profHeight" onchange="saveProfile()">
+                </div>
+                <div class="field">
+                    <label>Age</label>
+                    <input type="number" id="profAge" onchange="saveProfile()">
+                </div>
+                <div class="field">
+                    <label>Sex</label>
+                    <select id="profSex" onchange="saveProfile()">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>Base Daily Activity (excl. logged Walk/Run)</label>
+                <select id="profNeat" onchange="saveProfile()">
+                    <option value="1.2">Sedentary / Desk Job (BMR &times; 1.2)</option>
+                    <option value="1.35">Lightly Active Routine (BMR &times; 1.35)</option>
+                    <option value="1.5">Active Job / On Feet (BMR &times; 1.5)</option>
+                </select>
+            </div>
+            <div class="total-bar" id="profSummaryBar" style="margin-top:10px;"></div>
         </div>
     </div>
 </div>
@@ -431,13 +609,55 @@
         });
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const DEFAULT_FOODS = [
+        { id: "chicken_breast", category: "Protein & Meat", name: "Chicken Breast (cooked)", basis: "100g", defaultQty: 150, kcal: 165, protein: 31.0 },
+        { id: "chicken_thigh", category: "Protein & Meat", name: "Chicken Thigh (cooked)", basis: "100g", defaultQty: 150, kcal: 209, protein: 26.0 },
+        { id: "turkey_breast", category: "Protein & Meat", name: "Turkey Breast", basis: "100g", defaultQty: 100, kcal: 135, protein: 29.0 },
+        { id: "lean_beef", category: "Protein & Meat", name: "Lean Beef (5% fat)", basis: "100g", defaultQty: 150, kcal: 170, protein: 26.0 },
+        { id: "beef_burger", category: "Protein & Meat", name: "Beef Mince / Patty (15% fat)", basis: "100g", defaultQty: 150, kcal: 250, protein: 25.0 },
+        { id: "pork_tenderloin", category: "Protein & Meat", name: "Pork Tenderloin", basis: "100g", defaultQty: 150, kcal: 143, protein: 26.0 },
+        { id: "tofu", category: "Protein & Meat", name: "Firm Tofu", basis: "100g", defaultQty: 150, kcal: 144, protein: 15.8 },
 
-    function getOffsetDate(daysOffset) {
-        const d = new Date();
-        d.setDate(d.getDate() + daysOffset);
-        return d.toISOString().split("T")[0];
-    }
+        { id: "salmon", category: "Fish & Seafood", name: "Salmon Fillet (cooked)", basis: "100g", defaultQty: 150, kcal: 208, protein: 20.4 },
+        { id: "tuna_water", category: "Fish & Seafood", name: "Tuna in Water (drained)", basis: "100g", defaultQty: 120, kcal: 116, protein: 25.5 },
+        { id: "cod", category: "Fish & Seafood", name: "Cod / White Fish", basis: "100g", defaultQty: 150, kcal: 105, protein: 22.8 },
+        { id: "shrimp", category: "Fish & Seafood", name: "Shrimp / Prawns", basis: "100g", defaultQty: 150, kcal: 99, protein: 24.0 },
+
+        { id: "egg_large", category: "Eggs & Dairy", name: "Whole Egg (large)", basis: "unit", defaultQty: 2, kcal: 72, protein: 6.3 },
+        { id: "egg_whites", category: "Eggs & Dairy", name: "Liquid Egg Whites", basis: "100g", defaultQty: 150, kcal: 52, protein: 10.9 },
+        { id: "greek_yogurt_0", category: "Eggs & Dairy", name: "Greek Yogurt / Skyr (0%)", basis: "100g", defaultQty: 200, kcal: 59, protein: 10.3 },
+        { id: "kwark_magere", category: "Eggs & Dairy", name: "Low-Fat Quark / Magere Kwark", basis: "100g", defaultQty: 250, kcal: 52, protein: 8.8 },
+        { id: "cottage_cheese", category: "Eggs & Dairy", name: "Cottage Cheese (low-fat)", basis: "100g", defaultQty: 150, kcal: 82, protein: 11.1 },
+        { id: "milk_semi", category: "Eggs & Dairy", name: "Semi-Skimmed Milk", basis: "100g", defaultQty: 250, kcal: 47, protein: 3.4 },
+        { id: "gouda_cheese", category: "Eggs & Dairy", name: "Gouda / Cheddar Cheese", basis: "100g", defaultQty: 30, kcal: 356, protein: 24.9 },
+
+        { id: "oats", category: "Carbs & Grains", name: "Rolled Oats (dry)", basis: "100g", defaultQty: 60, kcal: 379, protein: 13.2 },
+        { id: "white_rice", category: "Carbs & Grains", name: "White Rice (cooked)", basis: "100g", defaultQty: 150, kcal: 130, protein: 2.7 },
+        { id: "brown_rice", category: "Carbs & Grains", name: "Brown Rice (cooked)", basis: "100g", defaultQty: 150, kcal: 123, protein: 2.7 },
+        { id: "pasta", category: "Carbs & Grains", name: "Pasta / Spaghetti (cooked)", basis: "100g", defaultQty: 180, kcal: 158, protein: 5.8 },
+        { id: "bread_slice", category: "Carbs & Grains", name: "Whole-Wheat Bread Slice", basis: "unit", defaultQty: 2, kcal: 82, protein: 3.6 },
+        { id: "potato", category: "Carbs & Grains", name: "Potatoes (boiled)", basis: "100g", defaultQty: 200, kcal: 87, protein: 1.9 },
+        { id: "sweet_potato", category: "Carbs & Grains", name: "Sweet Potato", basis: "100g", defaultQty: 200, kcal: 90, protein: 2.0 },
+        { id: "tortilla", category: "Carbs & Grains", name: "Whole-Grain Tortilla Wrap", basis: "unit", defaultQty: 1, kcal: 180, protein: 5.0 },
+
+        { id: "banana", category: "Fruits & Veg", name: "Banana (medium)", basis: "unit", defaultQty: 1, kcal: 105, protein: 1.3 },
+        { id: "apple", category: "Fruits & Veg", name: "Apple (medium)", basis: "unit", defaultQty: 1, kcal: 95, protein: 0.5 },
+        { id: "berries", category: "Fruits & Veg", name: "Mixed Berries", basis: "100g", defaultQty: 100, kcal: 57, protein: 0.7 },
+        { id: "broccoli", category: "Fruits & Veg", name: "Broccoli / Cauliflower", basis: "100g", defaultQty: 150, kcal: 35, protein: 2.4 },
+        { id: "salad", category: "Fruits & Veg", name: "Green Salad / Cucumber / Spinach", basis: "100g", defaultQty: 150, kcal: 20, protein: 1.5 },
+
+        { id: "olive_oil", category: "Healthy Fats & Nuts", name: "Olive Oil / Butter (1 tbsp)", basis: "unit", defaultQty: 1, kcal: 119, protein: 0.0 },
+        { id: "peanut_butter", category: "Healthy Fats & Nuts", name: "Peanut Butter", basis: "100g", defaultQty: 20, kcal: 588, protein: 25.0 },
+        { id: "almonds", category: "Healthy Fats & Nuts", name: "Almonds / Mixed Nuts", basis: "100g", defaultQty: 30, kcal: 579, protein: 21.2 },
+        { id: "avocado", category: "Healthy Fats & Nuts", name: "Avocado (half)", basis: "unit", defaultQty: 1, kcal: 120, protein: 1.5 },
+
+        { id: "whey_scoop", category: "Snacks & Drinks", name: "Whey Protein (1 scoop ~30g)", basis: "unit", defaultQty: 1, kcal: 120, protein: 24.0 },
+        { id: "protein_bar", category: "Snacks & Drinks", name: "Protein Bar", basis: "unit", defaultQty: 1, kcal: 210, protein: 20.0 },
+        { id: "dark_choc", category: "Snacks & Drinks", name: "Dark Chocolate (70-85%)", basis: "100g", defaultQty: 25, kcal: 598, protein: 7.8 },
+        { id: "latte", category: "Snacks & Drinks", name: "Caffe Latte / Cappuccino", basis: "unit", defaultQty: 1, kcal: 115, protein: 6.5 }
+    ];
+
+    const todayStr = new Date().toISOString().split("T")[0];
 
     const defaultState = {
         profile: {
@@ -448,379 +668,526 @@
             sex: "male",
             neatFactor: 1.2
         },
+        customFoods: [],
         days: [
-            {
-                date: getOffsetDate(-2),
-                weight: 85.0,
-                foods: [
-                    { name: "Oatmeal with Whey Protein & Berries", kcal: 420, protein: 32 },
-                    { name: "Grilled Chicken Breast, Rice & Broccoli", kcal: 650, protein: 55 },
-                    { name: "Greek Yogurt & Almonds", kcal: 280, protein: 22 },
-                    { name: "Salmon Fillet with Sweet Potato", kcal: 610, protein: 42 }
-                ],
-                activities: [
-                    { type: "walking", distanceKm: 4.5, durationMin: 50 },
-                    { type: "running", distanceKm: 3.0, durationMin: 18 }
-                ]
-            },
-            {
-                date: getOffsetDate(-1),
-                weight: 84.8,
-                foods: [
-                    { name: "3 Scrambled Eggs & Wholegrain Toast", kcal: 440, protein: 26 },
-                    { name: "Tuna Salad Wrap", kcal: 520, protein: 44 },
-                    { name: "Cottage Cheese & Apple", kcal: 220, protein: 24 },
-                    { name: "Lean Beef Stir Fry & Veggies", kcal: 680, protein: 50 }
-                ],
-                activities: [
-                    { type: "walking", distanceKm: 6.0, durationMin: 68 }
-                ]
-            },
-            {
-                date: todayStr,
-                weight: 84.6,
-                foods: [
-                    { name: "Protein Smoothie & Banana", kcal: 380, protein: 35 },
-                    { name: "Turkey Breast Sandwich & Salad", kcal: 540, protein: 42 }
-                ],
-                activities: [
-                    { type: "running", distanceKm: 5.0, durationMin: 28 }
-                ]
-            }
+            { date: todayStr, weight: null, finished: false, foods: [], activities: [] }
         ]
     };
 
-    let appState = JSON.parse(localStorage.getItem("weightKcalTrackerPwaV1")) || defaultState;
-    let weightChartInstance = null;
+    let state = JSON.parse(localStorage.getItem("weightKcalCompactV7")) || defaultState;
+    if (!state.customFoods) state.customFoods = [];
+    let chartInstance = null;
 
     function saveState() {
-        localStorage.setItem("weightKcalTrackerPwaV1", JSON.stringify(appState));
+        localStorage.setItem("weightKcalCompactV7", JSON.stringify(state));
     }
 
-    function resetAllData() {
-        appState = JSON.parse(JSON.stringify(defaultState));
-        saveState();
-        loadProfileInputs();
-        document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
-        renderAll();
+    function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        setTimeout(() => { el.style.display = "none"; }, 3800);
     }
 
-    function loadProfileInputs() {
-        document.getElementById("actualWeight").value = appState.profile.actualWeight;
-        document.getElementById("targetWeight").value = appState.profile.targetWeight;
-        document.getElementById("heightCm").value = appState.profile.heightCm;
-        document.getElementById("ageYears").value = appState.profile.ageYears;
-        document.getElementById("sex").value = appState.profile.sex;
-        document.getElementById("neatFactor").value = appState.profile.neatFactor;
+    function switchTab(name) {
+        ["today", "progress", "setup"].forEach(t => {
+            document.getElementById("panel-" + t).classList.toggle("active", t === name);
+            document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === name);
+        });
+        if (name === "progress") renderAll();
     }
 
-    function saveProfileAndRecalc() {
-        appState.profile.actualWeight = parseFloat(document.getElementById("actualWeight").value) || 70;
-        appState.profile.targetWeight = parseFloat(document.getElementById("targetWeight").value) || 65;
-        appState.profile.heightCm = parseFloat(document.getElementById("heightCm").value) || 170;
-        appState.profile.ageYears = parseFloat(document.getElementById("ageYears").value) || 30;
-        appState.profile.sex = document.getElementById("sex").value;
-        appState.profile.neatFactor = parseFloat(document.getElementById("neatFactor").value) || 1.2;
-        saveState();
-        renderAll();
+    function toggleBox(id) {
+        const box = document.getElementById(id);
+        box.style.display = box.style.display === "block" ? "none" : "block";
     }
 
-    function calculateBMR(weightKg) {
-        const { heightCm, ageYears, sex } = appState.profile;
-        const s = sex === "male" ? 5 : -161;
-        return (10 * weightKg) + (6.25 * heightCm) - (5 * ageYears) + s;
+    function getAllFoods() {
+        return [...state.customFoods, ...DEFAULT_FOODS];
     }
 
-    function calculateExerciseKcal(type, distanceKm, durationMin, weightKg) {
-        if (distanceKm <= 0 || durationMin <= 0) return 0;
-        const speedKmh = distanceKm / (durationMin / 60);
-        let met = 3.5;
-
-        if (type === "walking") {
-            if (speedKmh < 3.2) met = 2.0;
-            else if (speedKmh < 4.0) met = 2.8;
-            else if (speedKmh < 4.8) met = 3.0;
-            else if (speedKmh < 5.6) met = 3.5;
-            else if (speedKmh < 6.4) met = 4.3;
-            else if (speedKmh < 7.2) met = 5.0;
-            else met = 6.5;
-        } else {
-            if (speedKmh < 6.5) met = 6.0;
-            else if (speedKmh < 8.0) met = 8.3;
-            else if (speedKmh < 9.7) met = 9.8;
-            else if (speedKmh < 10.8) met = 10.5;
-            else if (speedKmh < 11.3) met = 11.0;
-            else if (speedKmh < 12.1) met = 11.5;
-            else if (speedKmh < 13.0) met = 11.8;
-            else if (speedKmh < 14.5) met = 12.8;
-            else if (speedKmh < 16.0) met = 14.5;
-            else met = 16.0;
-        }
-        return (met * 3.5 * weightKg / 200) * durationMin;
-    }
-
-    function ensureDayExists(dateStr) {
-        let day = appState.days.find(d => d.date === dateStr);
+    function ensureDay(dateStr) {
+        let day = state.days.find(d => d.date === dateStr);
         if (!day) {
-            day = { date: dateStr, weight: null, foods: [], activities: [] };
-            appState.days.push(day);
-            appState.days.sort((a, b) => a.date.localeCompare(b.date));
+            day = { date: dateStr, weight: null, finished: false, foods: [], activities: [] };
+            state.days.push(day);
+            state.days.sort((a, b) => a.date.localeCompare(b.date));
             saveState();
         }
         return day;
     }
 
-    function addNewDay() {
-        appState.days.sort((a, b) => a.date.localeCompare(b.date));
-        const lastDateStr = appState.days.length > 0 ? appState.days[appState.days.length - 1].date : todayStr;
-        const nextDate = new Date(lastDateStr + "T00:00:00");
-        nextDate.setDate(nextDate.getDate() + 1);
-        const nextDateStr = nextDate.toISOString().split("T")[0];
-        ensureDayExists(nextDateStr);
-        document.getElementById("activeDate").value = nextDateStr;
+    // Profile
+    function loadProfile() {
+        document.getElementById("profStartWeight").value = state.profile.actualWeight;
+        document.getElementById("profTargetWeight").value = state.profile.targetWeight;
+        document.getElementById("profHeight").value = state.profile.heightCm;
+        document.getElementById("profAge").value = state.profile.ageYears;
+        document.getElementById("profSex").value = state.profile.sex;
+        document.getElementById("profNeat").value = state.profile.neatFactor;
+    }
+
+    function saveProfile() {
+        state.profile.actualWeight = parseFloat(document.getElementById("profStartWeight").value) || 85;
+        state.profile.targetWeight = parseFloat(document.getElementById("profTargetWeight").value) || 75;
+        state.profile.heightCm = parseFloat(document.getElementById("profHeight").value) || 175;
+        state.profile.ageYears = parseFloat(document.getElementById("profAge").value) || 30;
+        state.profile.sex = document.getElementById("profSex").value;
+        state.profile.neatFactor = parseFloat(document.getElementById("profNeat").value) || 1.2;
+        saveState();
         renderAll();
     }
 
-    function addWeightRow() { addNewDay(); }
+    function resetAllData() {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        loadProfile();
+        populateFoodDropdown();
+        document.getElementById("activeDate").value = todayStr;
+        renderAll();
+        showToast("Reset to a clean Day 1.");
+    }
 
-    function updateDayWeight(dateStr, val) {
-        const day = ensureDayExists(dateStr);
+    // Custom Food Database
+    function saveFoodToDb() {
+        const name = document.getElementById("dbNewName").value.trim();
+        const cat = document.getElementById("dbNewCat").value;
+        const basis = document.getElementById("dbNewBasis").value;
+        const kcal = parseFloat(document.getElementById("dbNewKcal").value);
+        const prot = parseFloat(document.getElementById("dbNewProt").value);
+
+        if (!name || isNaN(kcal) || isNaN(prot)) {
+            showToast("Enter food name, kcal, and protein.");
+            return;
+        }
+
+        const item = {
+            id: "custom_" + Date.now(),
+            isCustom: true,
+            category: cat,
+            name: name,
+            basis: basis,
+            defaultQty: basis === "100g" ? 100 : 1,
+            kcal: kcal,
+            protein: prot
+        };
+        state.customFoods.unshift(item);
+        saveState();
+
+        document.getElementById("dbNewName").value = "";
+        document.getElementById("dbNewKcal").value = "";
+        document.getElementById("dbNewProt").value = "";
+        document.getElementById("foodCatFilter").value = "ALL";
+        populateFoodDropdown();
+        document.getElementById("foodDbSelect").value = item.id;
+        onFoodSelectChange();
+        renderCustomDbList();
+        showToast(`Saved "${name}" to your food database!`);
+    }
+
+    function deleteCustomDbFood(id) {
+        state.customFoods = state.customFoods.filter(f => f.id !== id);
+        saveState();
+        populateFoodDropdown();
+        renderCustomDbList();
+    }
+
+    function renderCustomDbList() {
+        const container = document.getElementById("customDbList");
+        if (state.customFoods.length === 0) {
+            container.innerHTML = `<div class="item-sub" style="padding-top:8px;">No custom foods added yet.</div>`;
+            return;
+        }
+        container.innerHTML = state.customFoods.map(f => `
+            <div class="item-row">
+                <div class="item-info">
+                    <div class="item-title">&#9733; ${f.name}</div>
+                    <div class="item-sub">${f.category} &bull; ${f.kcal} kcal, ${f.protein}g P (${f.basis === "100g" ? "per 100g" : "per unit"})</div>
+                </div>
+                <button class="btn-del" onclick="deleteCustomDbFood('${f.id}')">Delete</button>
+            </div>
+        `).join("");
+    }
+
+    // Food Dropdown & Logging
+    function populateFoodDropdown() {
+        const cat = document.getElementById("foodCatFilter").value;
+        const sel = document.getElementById("foodDbSelect");
+        const list = cat === "ALL" ? getAllFoods() : getAllFoods().filter(f => f.category === cat);
+        sel.innerHTML = list.map(f => {
+            const star = f.isCustom ? "★ " : "";
+            const unit = f.basis === "100g" ? "/100g" : "/unit";
+            return `<option value="${f.id}">${star}${f.name} (${f.kcal} kcal, ${f.protein}g P ${unit})</option>`;
+        }).join("");
+        onFoodSelectChange();
+    }
+
+    function onFoodSelectChange() {
+        const item = getAllFoods().find(f => f.id === document.getElementById("foodDbSelect").value);
+        const qtyInput = document.getElementById("foodQtyInput");
+        if (!item) return;
+        qtyInput.step = item.basis === "100g" ? "5" : "0.5";
+        qtyInput.value = item.defaultQty;
+        updateFoodPreview();
+    }
+
+    function updateFoodPreview() {
+        const item = getAllFoods().find(f => f.id === document.getElementById("foodDbSelect").value);
+        if (!item) return;
+        const qty = parseFloat(document.getElementById("foodQtyInput").value) || 0;
+        const factor = item.basis === "100g" ? qty / 100 : qty;
+        const kcal = Math.round(item.kcal * factor);
+        const prot = (item.protein * factor).toFixed(1);
+        const lbl = item.basis === "100g" ? "Gram (g)" : "Units";
+        document.getElementById("foodQtyLabel").innerHTML = `${lbl} &mdash; <span style="color:var(--primary);">${kcal} kcal, ${prot}g P</span>`;
+    }
+
+    function addDbFoodToDay() {
+        const item = getAllFoods().find(f => f.id === document.getElementById("foodDbSelect").value);
+        const qty = parseFloat(document.getElementById("foodQtyInput").value) || 0;
+        if (!item || qty <= 0) return;
+
+        const factor = item.basis === "100g" ? qty / 100 : qty;
+        const day = ensureDay(document.getElementById("activeDate").value);
+        day.foods.push({
+            name: item.name,
+            gram: qty,
+            unit: item.basis === "100g" ? "g" : "x",
+            baseKcalPerUnit: item.basis === "100g" ? (item.kcal / 100) : item.kcal,
+            baseProtPerUnit: item.basis === "100g" ? (item.protein / 100) : item.protein,
+            kcal: Math.round(item.kcal * factor),
+            protein: Number((item.protein * factor).toFixed(1))
+        });
+        saveState();
+        renderAll();
+    }
+
+    function addOneTimeFood() {
+        const name = document.getElementById("qFoodName").value.trim() || "Custom Meal";
+        const gram = parseFloat(document.getElementById("qFoodGram").value) || 100;
+        const kcal = parseFloat(document.getElementById("qFoodKcal").value) || 0;
+        const prot = parseFloat(document.getElementById("qFoodProt").value) || 0;
+        if (kcal <= 0 && prot <= 0 && gram <= 0) return;
+
+        const day = ensureDay(document.getElementById("activeDate").value);
+        day.foods.push({
+            name,
+            gram: gram,
+            unit: "g",
+            baseKcalPerUnit: gram > 0 ? (kcal / gram) : 0,
+            baseProtPerUnit: gram > 0 ? (prot / gram) : 0,
+            kcal: Math.round(kcal),
+            protein: Number(prot.toFixed(1))
+        });
+        document.getElementById("qFoodName").value = "";
+        document.getElementById("qFoodGram").value = "";
+        document.getElementById("qFoodKcal").value = "";
+        document.getElementById("qFoodProt").value = "";
+        document.getElementById("quickCustomFoodBox").style.display = "none";
+        saveState();
+        renderAll();
+    }
+
+    // Change Gram or Kcal directly in Today's Food List
+    function editFoodGram(idx, newGramVal) {
+        const day = ensureDay(document.getElementById("activeDate").value);
+        const item = day.foods[idx];
+        const newGram = parseFloat(newGramVal) || 0;
+        item.gram = newGram;
+        if (typeof item.baseKcalPerUnit === "number" && item.baseKcalPerUnit > 0) {
+            item.kcal = Math.round(item.baseKcalPerUnit * newGram);
+            item.protein = Number(((item.baseProtPerUnit || 0) * newGram).toFixed(1));
+        }
+        saveState();
+        renderAll();
+    }
+
+    function editFoodKcal(idx, newKcalVal) {
+        const day = ensureDay(document.getElementById("activeDate").value);
+        const item = day.foods[idx];
+        const newKcal = parseFloat(newKcalVal) || 0;
+        item.kcal = newKcal;
+        if (item.gram > 0) {
+            item.baseKcalPerUnit = newKcal / item.gram;
+        }
+        saveState();
+        renderAll();
+    }
+
+    function editFoodProt(idx, newProtVal) {
+        const day = ensureDay(document.getElementById("activeDate").value);
+        const item = day.foods[idx];
+        const newProt = parseFloat(newProtVal) || 0;
+        item.protein = newProt;
+        if (item.gram > 0) {
+            item.baseProtPerUnit = newProt / item.gram;
+        }
+        saveState();
+        renderAll();
+    }
+
+    function removeFood(idx) {
+        const day = ensureDay(document.getElementById("activeDate").value);
+        day.foods.splice(idx, 1);
+        saveState();
+        renderAll();
+    }
+
+    // Weight & Activity
+    function updateTodayWeight(val) {
+        const day = ensureDay(document.getElementById("activeDate").value);
         day.weight = val === "" ? null : parseFloat(val);
         saveState();
         renderAll();
     }
 
-    function deleteDay(dateStr) {
-        if (appState.days.length <= 1) return;
-        appState.days = appState.days.filter(d => d.date !== dateStr);
+    function addActivityToDay() {
+        const type = document.getElementById("actTypeInput").value;
+        const km = parseFloat(document.getElementById("actKmInput").value) || 0;
+        const min = parseFloat(document.getElementById("actMinInput").value) || 0;
+        if (km <= 0 || min <= 0) return;
+
+        const day = ensureDay(document.getElementById("activeDate").value);
+        day.activities.push({ type, distanceKm: km, durationMin: min });
+        saveState();
+        renderAll();
+    }
+
+    function removeActivity(idx) {
+        const day = ensureDay(document.getElementById("activeDate").value);
+        day.activities.splice(idx, 1);
+        saveState();
+        renderAll();
+    }
+
+    // Finish Day -> Plot on Graph -> Clean Next Day
+    function finishDayAndStartNext() {
+        const curDate = document.getElementById("activeDate").value || todayStr;
+        const curDay = ensureDay(curDate);
+        curDay.finished = true;
+
+        const nextObj = new Date(curDate + "T00:00:00");
+        nextObj.setDate(nextObj.getDate() + 1);
+        const nextDate = nextObj.toISOString().split("T")[0];
+
+        let nextDay = state.days.find(d => d.date === nextDate);
+        if (!nextDay) {
+            state.days.push({ date: nextDate, weight: null, finished: false, foods: [], activities: [] });
+        } else {
+            nextDay.foods = [];
+            nextDay.activities = [];
+            nextDay.finished = false;
+        }
+
+        state.days.sort((a, b) => a.date.localeCompare(b.date));
+        saveState();
+        document.getElementById("activeDate").value = nextDate;
+        renderAll();
+        showToast(`Saved ${curDate} to graph! Clean log ready for ${nextDate}.`);
+    }
+
+    function deleteHistoryDay(dateStr) {
+        if (state.days.length <= 1) return;
+        state.days = state.days.filter(d => d.date !== dateStr);
         saveState();
         if (document.getElementById("activeDate").value === dateStr) {
-            document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
+            document.getElementById("activeDate").value = state.days[state.days.length - 1].date;
         }
         renderAll();
     }
 
-    function addFoodRow() {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.foods.push({ name: "New Meal / Food", kcal: 300, protein: 20 });
-        saveState();
-        renderAll();
+    // Scientific Calculations
+    function calcBMR(w) {
+        const { heightCm, ageYears, sex } = state.profile;
+        return (10 * w) + (6.25 * heightCm) - (5 * ageYears) + (sex === "male" ? 5 : -161);
     }
 
-    function updateFood(index, field, value) {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.foods[index][field] = field === "name" ? value : (parseFloat(value) || 0);
-        saveState();
-        renderAll();
+    function calcExerciseKcal(type, km, min, w) {
+        if (km <= 0 || min <= 0) return 0;
+        const speed = km / (min / 60);
+        let met = 3.5;
+        if (type === "walking") {
+            if (speed < 3.2) met = 2.0;
+            else if (speed < 4.0) met = 2.8;
+            else if (speed < 4.8) met = 3.0;
+            else if (speed < 5.6) met = 3.5;
+            else if (speed < 6.4) met = 4.3;
+            else if (speed < 7.2) met = 5.0;
+            else met = 6.5;
+        } else {
+            if (speed < 6.5) met = 6.0;
+            else if (speed < 8.0) met = 8.3;
+            else if (speed < 9.7) met = 9.8;
+            else if (speed < 10.8) met = 10.5;
+            else if (speed < 11.3) met = 11.0;
+            else if (speed < 12.1) met = 11.5;
+            else if (speed < 13.0) met = 11.8;
+            else if (speed < 14.5) met = 12.8;
+            else if (speed < 16.0) met = 14.5;
+            else met = 16.0;
+        }
+        return (met * 3.5 * w / 200) * min;
     }
 
-    function deleteFood(index) {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.foods.splice(index, 1);
-        saveState();
-        renderAll();
-    }
-
-    function addActivityRow() {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.activities.push({ type: "walking", distanceKm: 3.0, durationMin: 35 });
-        saveState();
-        renderAll();
-    }
-
-    function updateActivity(index, field, value) {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.activities[index][field] = field === "type" ? value : (parseFloat(value) || 0);
-        saveState();
-        renderAll();
-    }
-
-    function deleteActivity(index) {
-        const day = ensureDayExists(document.getElementById("activeDate").value);
-        day.activities.splice(index, 1);
-        saveState();
-        renderAll();
-    }
-
+    // Main Render
     function renderAll() {
-        appState.days.sort((a, b) => a.date.localeCompare(b.date));
-        const activeDateStr = document.getElementById("activeDate").value || todayStr;
-        const activeDay = ensureDayExists(activeDateStr);
+        state.days.sort((a, b) => a.date.localeCompare(b.date));
+        const activeDate = document.getElementById("activeDate").value || todayStr;
+        const day = ensureDay(activeDate);
 
-        document.querySelectorAll(".current-date-label").forEach(el => el.textContent = activeDateStr);
+        document.querySelectorAll(".lblDate").forEach(el => el.textContent = activeDate);
 
-        const { actualWeight, targetWeight, neatFactor } = appState.profile;
-        const weightDiff = actualWeight - targetWeight;
-        const bmr = calculateBMR(actualWeight);
-        const baseTdee = bmr * neatFactor;
-        const protMin = Math.round(targetWeight * 1.6);
-        const protMax = Math.round(targetWeight * 2.0);
+        const { actualWeight, targetWeight, neatFactor } = state.profile;
+        const refW = day.weight || actualWeight;
+        const baseBurn = calcBMR(refW) * neatFactor;
 
-        document.getElementById("statToGo").textContent = (weightDiff > 0 ? "-" : "+") + Math.abs(weightDiff).toFixed(1) + " kg";
-        document.getElementById("statBMR").textContent = Math.round(bmr).toLocaleString() + " kcal";
-        document.getElementById("statBaseTDEE").textContent = Math.round(baseTdee).toLocaleString() + " kcal";
-        document.getElementById("statProteinTarget").textContent = `${protMin} - ${protMax} g`;
+        // Weight UI
+        document.getElementById("weightGoalHint").textContent = `Goal: ${targetWeight.toFixed(1)} kg`;
+        document.getElementById("startWeightLbl").textContent = actualWeight.toFixed(1);
+        document.getElementById("todayWeightInput").value = day.weight !== null ? day.weight : "";
+        if (day.weight !== null) {
+            const diff = day.weight - actualWeight;
+            const rem = day.weight - targetWeight;
+            document.getElementById("todayWeightDiff").value = `${diff > 0 ? "+" : ""}${diff.toFixed(1)} kg (${rem.toFixed(1)} kg to goal)`;
+        } else {
+            document.getElementById("todayWeightDiff").value = "Not weighed yet";
+        }
 
-        const weightTbody = document.getElementById("weightTableBody");
-        weightTbody.innerHTML = "";
-        appState.days.forEach(day => {
-            const w = day.weight;
-            const vsStart = w !== null ? (w - actualWeight).toFixed(1) + " kg" : "-";
-            const toGoal = w !== null ? (w - targetWeight).toFixed(1) + " kg" : "-";
-            const tr = document.createElement("tr");
-            if (day.date === activeDateStr) tr.style.backgroundColor = "#ebf8ff";
-            tr.innerHTML = `
-                <td><strong style="cursor:pointer; color:var(--primary);" onclick="document.getElementById('activeDate').value='${day.date}'; renderAll();">${day.date}</strong></td>
-                <td><input type="number" step="0.1" style="width:85px;" value="${w !== null ? w : ""}" placeholder="kg" onchange="updateDayWeight('${day.date}', this.value)"></td>
-                <td>${vsStart}</td>
-                <td>${toGoal}</td>
-                <td><button class="btn-danger" onclick="deleteDay('${day.date}')">Delete</button></td>
+        // Foods UI (directly editable gram, kcal, protein)
+        let eatenKcal = 0, eatenProt = 0;
+        document.getElementById("todayFoodList").innerHTML = day.foods.map((f, i) => {
+            eatenKcal += Number(f.kcal) || 0;
+            eatenProt += Number(f.protein) || 0;
+            const unitSuffix = f.unit === "x" ? "x" : "g";
+            return `
+                <div class="food-edit-row">
+                    <div class="item-title" title="${f.name}">${f.name}</div>
+                    <input type="number" step="${unitSuffix === 'g' ? '5' : '0.5'}" value="${f.gram ?? ''}" placeholder="${unitSuffix}" onchange="editFoodGram(${i}, this.value)">
+                    <input type="number" step="1" value="${f.kcal}" onchange="editFoodKcal(${i}, this.value)">
+                    <input type="number" step="0.1" value="${f.protein}" onchange="editFoodProt(${i}, this.value)">
+                    <button class="btn-del" onclick="removeFood(${i})">✕</button>
+                </div>
             `;
-            weightTbody.appendChild(tr);
-        });
+        }).join("");
+        document.getElementById("foodTotalText").textContent = `${Math.round(eatenKcal)} kcal • ${eatenProt.toFixed(1)}g protein`;
 
-        const foodTbody = document.getElementById("foodTableBody");
-        foodTbody.innerHTML = "";
-        let dayTotalFoodKcal = 0;
-        let dayTotalFoodProtein = 0;
-        activeDay.foods.forEach((food, idx) => {
-            dayTotalFoodKcal += Number(food.kcal) || 0;
-            dayTotalFoodProtein += Number(food.protein) || 0;
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td><input type="text" style="width:100%; min-width:130px;" value="${food.name}" onchange="updateFood(${idx}, 'name', this.value)"></td>
-                <td><input type="number" style="width:80px;" value="${food.kcal}" onchange="updateFood(${idx}, 'kcal', this.value)"></td>
-                <td><input type="number" step="0.1" style="width:80px;" value="${food.protein}" onchange="updateFood(${idx}, 'protein', this.value)"></td>
-                <td><button class="btn-danger" onclick="deleteFood(${idx})">Remove</button></td>
+        // Activities UI
+        let walkKcal = 0, runKcal = 0;
+        document.getElementById("todayActList").innerHTML = day.activities.map((a, i) => {
+            const burn = calcExerciseKcal(a.type, a.distanceKm, a.durationMin, refW);
+            if (a.type === "walking") walkKcal += burn;
+            else runKcal += burn;
+            const speed = (a.distanceKm / (a.durationMin / 60)).toFixed(1);
+            return `
+                <div class="item-row">
+                    <div class="item-info">
+                        <div class="item-title">${a.type === "walking" ? "Walking" : "Running"} &bull; ${a.distanceKm} km in ${a.durationMin} min</div>
+                        <div class="item-sub">${speed} km/h &bull; <strong>${Math.round(burn)} kcal</strong></div>
+                    </div>
+                    <button class="btn-del" onclick="removeActivity(${i})">✕</button>
+                </div>
             `;
-            foodTbody.appendChild(tr);
-        });
-        document.getElementById("totalFoodKcal").textContent = Math.round(dayTotalFoodKcal).toLocaleString() + " kcal";
-        document.getElementById("totalFoodProtein").textContent = dayTotalFoodProtein.toFixed(1) + " g";
+        }).join("");
+        const exKcal = walkKcal + runKcal;
+        document.getElementById("baseBurnHint").textContent = `Base burn: ${Math.round(baseBurn)} kcal`;
+        document.getElementById("actTotalText").textContent = `Walk: ${Math.round(walkKcal)} • Run: ${Math.round(runKcal)} • Total: ${Math.round(exKcal)} kcal`;
 
-        const activityTbody = document.getElementById("activityTableBody");
-        activityTbody.innerHTML = "";
-        let dayWalkKcal = 0;
-        let dayRunKcal = 0;
-        const refWeight = activeDay.weight || actualWeight;
+        // Top KPI Strip
+        const totalBurned = baseBurn + exKcal;
+        const net = eatenKcal - totalBurned;
+        document.getElementById("kpiEaten").textContent = Math.round(eatenKcal).toLocaleString();
+        document.getElementById("kpiBurned").textContent = Math.round(totalBurned).toLocaleString();
+        const netEl = document.getElementById("kpiNet");
+        netEl.textContent = (net > 0 ? "+" : "") + Math.round(net).toLocaleString();
+        netEl.style.color = net <= 0 ? "#15803d" : "#dc2626";
+        document.getElementById("kpiProtein").textContent = eatenProt.toFixed(0) + "g";
 
-        activeDay.activities.forEach((act, idx) => {
-            const burned = calculateExerciseKcal(act.type, act.distanceKm, act.durationMin, refWeight);
-            const walkBurn = act.type === "walking" ? burned : 0;
-            const runBurn = act.type === "running" ? burned : 0;
-            dayWalkKcal += walkBurn;
-            dayRunKcal += runBurn;
-            const speed = act.durationMin > 0 ? (act.distanceKm / (act.durationMin / 60)).toFixed(1) : "0.0";
-            const pace = act.distanceKm > 0 ? (act.durationMin / act.distanceKm).toFixed(1) : "0.0";
+        // Profile Summary
+        const bmr = calcBMR(actualWeight);
+        document.getElementById("profSummaryBar").innerHTML = `
+            <span>BMR: ${Math.round(bmr)} kcal</span>
+            <span>Base Burn: ${Math.round(bmr * neatFactor)} kcal</span>
+            <span>Protein Goal: ${Math.round(targetWeight * 1.6)}-${Math.round(targetWeight * 2.0)}g</span>
+        `;
 
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td>
-                    <select onchange="updateActivity(${idx}, 'type', this.value)">
-                        <option value="walking" ${act.type === "walking" ? "selected" : ""}>Walking</option>
-                        <option value="running" ${act.type === "running" ? "selected" : ""}>Running</option>
-                    </select>
-                </td>
-                <td><input type="number" step="0.1" style="width:80px;" value="${act.distanceKm}" onchange="updateActivity(${idx}, 'distanceKm', this.value)"></td>
-                <td><input type="number" step="1" style="width:80px;" value="${act.durationMin}" onchange="updateActivity(${idx}, 'durationMin', this.value)"></td>
-                <td>${speed} km/h (${pace} min/km)</td>
-                <td>${Math.round(walkBurn)} kcal</td>
-                <td>${Math.round(runBurn)} kcal</td>
-                <td><strong>${Math.round(burned)} kcal</strong></td>
-                <td><button class="btn-danger" onclick="deleteActivity(${idx})">Remove</button></td>
-            `;
-            activityTbody.appendChild(tr);
-        });
-        document.getElementById("totalWalkKcal").textContent = Math.round(dayWalkKcal).toLocaleString() + " kcal";
-        document.getElementById("totalRunKcal").textContent = Math.round(dayRunKcal).toLocaleString() + " kcal";
-        document.getElementById("totalExerciseKcal").textContent = Math.round(dayWalkKcal + dayRunKcal).toLocaleString() + " kcal";
+        // History & Graph
+        const plottable = state.days.filter(d => d.finished || d.foods.length > 0 || d.activities.length > 0 || d.weight !== null);
+        let expW = actualWeight;
+        const labels = [], expArr = [], actArr = [], goalArr = [];
+        const histBody = document.getElementById("historyTableBody");
+        histBody.innerHTML = "";
 
-        const balanceTbody = document.getElementById("balanceTableBody");
-        balanceTbody.innerHTML = "";
-        let runningExpectedWeight = actualWeight;
-        const chartLabels = [];
-        const chartExpectedWeights = [];
-        const chartActualWeights = [];
-        const chartTargetWeights = [];
+        plottable.forEach(d => {
+            const wForBurn = d.weight || expW;
+            const dBase = calcBMR(wForBurn) * neatFactor;
+            let dEx = 0;
+            d.activities.forEach(a => { dEx += calcExerciseKcal(a.type, a.distanceKm, a.durationMin, wForBurn); });
+            const dBurn = dBase + dEx;
 
-        appState.days.forEach(day => {
-            const currentW = day.weight || runningExpectedWeight;
-            const dayBaseBurn = calculateBMR(currentW) * neatFactor;
-            let dayExBurn = 0;
-            day.activities.forEach(act => {
-                dayExBurn += calculateExerciseKcal(act.type, act.distanceKm, act.durationMin, currentW);
-            });
-            const totalBurned = dayBaseBurn + dayExBurn;
+            let dEat = 0, dProt = 0;
+            d.foods.forEach(f => { dEat += Number(f.kcal) || 0; dProt += Number(f.protein) || 0; });
 
-            let enteredKcal = 0;
-            let totalProt = 0;
-            day.foods.forEach(f => {
-                enteredKcal += Number(f.kcal) || 0;
-                totalProt += Number(f.protein) || 0;
-            });
-
-            const diffKcal = enteredKcal - totalBurned;
-            runningExpectedWeight = runningExpectedWeight + (diffKcal / 7700);
-            const badgeClass = diffKcal <= 0 ? "badge-deficit" : "badge-surplus";
-            const sign = diffKcal > 0 ? "+" : "";
+            const dDiff = dEat - dBurn;
+            expW = expW + (dDiff / 7700);
+            const pillClass = dDiff <= 0 ? "pill-ok" : "pill-over";
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td><strong>${day.date}</strong></td>
-                <td>${Math.round(dayBaseBurn).toLocaleString()} kcal</td>
-                <td>${Math.round(dayExBurn).toLocaleString()} kcal</td>
-                <td><strong>${Math.round(totalBurned).toLocaleString()} kcal</strong></td>
-                <td>${Math.round(enteredKcal).toLocaleString()} kcal</td>
-                <td><span class="${badgeClass}">${sign}${Math.round(diffKcal).toLocaleString()} kcal</span></td>
-                <td>${totalProt.toFixed(1)} g</td>
-                <td><strong>${runningExpectedWeight.toFixed(2)} kg</strong></td>
-                <td>${day.weight !== null ? day.weight.toFixed(1) + " kg" : "-"}</td>
+                <td><strong style="color:var(--primary); cursor:pointer;" onclick="document.getElementById('activeDate').value='${d.date}'; switchTab('today'); renderAll();">${d.date}</strong></td>
+                <td>${Math.round(dBurn)}</td>
+                <td>${Math.round(dEat)}</td>
+                <td><span class="${pillClass}">${dDiff > 0 ? "+" : ""}${Math.round(dDiff)}</span></td>
+                <td>${dProt.toFixed(0)}g</td>
+                <td><strong>${expW.toFixed(2)} kg</strong></td>
+                <td>${d.weight !== null ? d.weight.toFixed(1) + " kg" : "-"}</td>
+                <td><button class="btn-del" onclick="deleteHistoryDay('${d.date}')">✕</button></td>
             `;
-            balanceTbody.appendChild(tr);
+            histBody.appendChild(tr);
 
-            chartLabels.push(day.date);
-            chartExpectedWeights.push(Number(runningExpectedWeight.toFixed(2)));
-            chartActualWeights.push(day.weight !== null ? day.weight : null);
-            chartTargetWeights.push(targetWeight);
+            labels.push(d.date.slice(5));
+            expArr.push(Number(expW.toFixed(2)));
+            actArr.push(d.weight !== null ? d.weight : null);
+            goalArr.push(targetWeight);
         });
 
-        renderChart(chartLabels, chartExpectedWeights, chartActualWeights, chartTargetWeights);
+        renderChart(labels, expArr, actArr, goalArr);
+        renderCustomDbList();
     }
 
-    function renderChart(labels, expectedData, actualData, targetData) {
+    function renderChart(labels, expArr, actArr, goalArr) {
         const ctx = document.getElementById("weightChart").getContext("2d");
-        if (weightChartInstance) weightChartInstance.destroy();
-        weightChartInstance = new Chart(ctx, {
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
             type: "line",
             data: {
-                labels: labels,
+                labels,
                 datasets: [
                     {
-                        label: "Expected Weight (kg)",
-                        data: expectedData,
-                        borderColor: "#2b6cb0",
-                        backgroundColor: "rgba(43, 108, 176, 0.1)",
+                        label: "Expected (kg)",
+                        data: expArr,
+                        borderColor: "#1d4ed8",
+                        backgroundColor: "rgba(29,78,216,0.1)",
                         borderWidth: 3,
                         tension: 0.25,
                         fill: true,
-                        pointRadius: 5
+                        pointRadius: 4
                     },
                     {
-                        label: "Actual Registered Weight (kg)",
-                        data: actualData,
-                        borderColor: "#38a169",
-                        backgroundColor: "#38a169",
+                        label: "Actual (kg)",
+                        data: actArr,
+                        borderColor: "#15803d",
+                        backgroundColor: "#15803d",
                         borderWidth: 2,
                         borderDash: [4, 4],
                         spanGaps: true,
-                        pointRadius: 6
+                        pointRadius: 5
                     },
                     {
-                        label: "Goal Weight (kg)",
-                        data: targetData,
-                        borderColor: "#e53e3e",
+                        label: "Goal (kg)",
+                        data: goalArr,
+                        borderColor: "#dc2626",
                         borderWidth: 2,
-                        borderDash: [8, 4],
+                        borderDash: [6, 4],
                         pointRadius: 0,
                         fill: false
                     }
@@ -829,18 +1196,14 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: { mode: "index", intersect: false },
-                plugins: { legend: { position: "top" } },
-                scales: {
-                    y: { title: { display: true, text: "Weight (kg)" } },
-                    x: { title: { display: true, text: "Date" } }
-                }
+                plugins: { legend: { position: "top" } }
             }
         });
     }
 
-    loadProfileInputs();
-    document.getElementById("activeDate").value = appState.days[appState.days.length - 1].date;
+    loadProfile();
+    populateFoodDropdown();
+    document.getElementById("activeDate").value = state.days[state.days.length - 1].date;
     renderAll();
 </script>
 

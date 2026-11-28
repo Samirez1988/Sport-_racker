@@ -1,4 +1,4 @@
-const CACHE_NAME = "weight-kcal-pwa-v3";
+const CACHE_NAME = "weight-kcal-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
