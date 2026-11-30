@@ -1,12 +1,12 @@
 {
-  "name": "Weight & Kcal Tracker",
-  "short_name": "WeightTracker",
-  "description": "Progressive Web App for tracking weight, editable gram/kcal/protein food log, custom food database, walking/running burn, and weight progress graph.",
+  "name": "Body, Calorie & Gym Tracker",
+  "short_name": "Body & Gym",
+  "description": "Track body weight, BMI, BMR, sport burn, food & protein intake, weight progress, and 60-minute hypertrophy workouts.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#1d4ed8",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
   "orientation": "portrait-primary",
   "icons": [
     {

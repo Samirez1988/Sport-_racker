@@ -1,24 +1,17 @@
-# Weight & Kcal Tracker (PWA)
+# Body, Calorie & Gym Tracker
 
-A lightweight, offline-capable Progressive Web App (PWA) for tracking daily weight, editable food intake (grams, calories, protein), custom foods, walking/running calorie burn, and expected vs. actual weight progress.
+A Progressive Web App (PWA) for tracking body weight, BMI, BMR, daily sport calories, food & protein intake, editable food database, calorie balance, weight progress chart, and a 60-minute weekly hypertrophy gym plan with a Home landing page.
 
 ## Repository Files
+* `index.html` — Main web application with Home landing hub and pages `1. Start` through `6. Gym Plan`
+* `manifest.json` — Web app manifest for mobile installation and PWA support
+* `sw.js` — Service worker for offline caching and fast repeat loads
+* `icon.svg` — App icon used in the manifest and browser UI
+* `.gitignore` — Ignored local/OS files for GitHub
+* `README.md` — Project overview and setup notes
 
-- `index.html` — Complete single-page tracker application (v7 layout).
-- `manifest.json` — PWA app manifest for standalone install and theme styling.
-- `sw.js` — Service worker for offline caching (`weight-kcal-pwa-v7`).
-- `icon.svg` — Custom vector logo and app icon.
-- `README.md` — Project documentation and GitHub Pages setup instructions.
-- `.gitignore` — Standard ignore rules for local development artifacts.
-
-## Deploy to GitHub Pages
-
-1. Create or open your repository on GitHub (for example, `Sport-_racker`).
-2. Upload or push `index.html`, `manifest.json`, `sw.js`, `icon.svg`, and `README.md` to the `main` branch root.
-3. In your repository on GitHub, go to **Settings > Pages**.
-4. Under **Build and deployment**, select **Deploy from a branch**, choose **main** and **/ (root)**, and save.
-5. Open your GitHub Pages URL once published, and use **Add to Home Screen** / **Install App** in your browser to install it as a PWA.
-
-## Data Storage
-
-All profile settings, custom foods, and daily logs are stored locally in the browser (`localStorage`), keeping your data private and available offline.
+## Deploy on GitHub Pages
+1. Upload all files from this repository to a GitHub repository.
+2. Open your repository **Settings** -> **Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select your branch (e.g., `main`) and `/ (root)`, then save.
+4. Open the published GitHub Pages URL in a desktop or mobile browser (and optionally tap **Add to Home Screen**).
