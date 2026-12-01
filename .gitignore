@@ -1,6 +1,11 @@
+# OS & Editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp files
 *.log
-dist/
-build/
-.cache/
+npm-debug.log*

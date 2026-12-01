@@ -1,16 +1,16 @@
 {
-  "name": "Body, Calorie & Gym Tracker",
-  "short_name": "Body & Gym",
-  "description": "Track body weight, BMI, BMR, sport burn, food & protein intake, weight progress, and 60-minute hypertrophy workouts.",
+  "name": "ApexFit Scientific Fitness & Nutrition Tracker",
+  "short_name": "ApexFit",
+  "description": "Scientific Multi-Day Fitness, Nutrition, Protein & Rotating Hypertrophy Tracker",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
-  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
